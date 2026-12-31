@@ -158,7 +158,7 @@ CREATE OR REPLACE FUNCTION osml10n_street_abbrev_en(longname text) RETURNS TEXT 
     longname = regexp_replace(longname, '(?!^)Boulevard\M','Blvd.');
   END IF;
 
-  match = regexp_matches(longname, '(Crescent|Court|Drive|Lane|Place|Road|Street|Square|Expressway|Freeway|Parkway)\M');
+  match = regexp_match(longname, '(Crescent|Court|Drive|Lane|Place|Road|Street|Square|Expressway|Freeway|Parkway)\M');
   IF match IS NOT NULL THEN
     longname = replace(longname, match[1], CASE match[1]
       WHEN 'Crescent' THEN 'Cres.'
@@ -176,9 +176,10 @@ CREATE OR REPLACE FUNCTION osml10n_street_abbrev_en(longname text) RETURNS TEXT 
     END);
   END IF;
 
-  match = regexp_matches(longname, '(North|South|West|East|Northwest|Northeast|Southwest|Southeast)\M');
+  match = regexp_match(longname, '\m(North|South|West|East|Northwest|Northeast|Southwest|Southeast)\M');
   IF match IS NOT NULL THEN
-    longname = replace(longname, match[1], CASE match[1]
+    -- In "North Northlake Way" only the first North is a direction.
+    longname = regexp_replace(longname, '\m' || match[1] || '\M', CASE match[1]
       WHEN 'North' THEN 'N'
       WHEN 'South' THEN 'S'
       WHEN 'West' THEN 'W'
@@ -187,7 +188,7 @@ CREATE OR REPLACE FUNCTION osml10n_street_abbrev_en(longname text) RETURNS TEXT 
       WHEN 'Northeast' THEN 'NE'
       WHEN 'Southwest' THEN 'SW'
       WHEN 'Southeast' THEN 'SE'
-    END);
+    END, 'g');
   END IF;
 
   RETURN longname;
